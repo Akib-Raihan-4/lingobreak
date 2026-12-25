@@ -1,4 +1,5 @@
-import {resolve} from 'node:path';
+import {statSync} from 'node:fs';
+import {dirname, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {languages} from './languages.js';
 
@@ -38,5 +39,10 @@ export function readOptions(args) {
 
   const widths = [...new Set(values.width.split(',').map(Number))];
   if (!widths.every(w => Number.isInteger(w) && w >= 200 && w <= 4000)) throw new UsageError('Widths must be whole numbers from 200 to 4000.');
-  return {url: new URL(full).href, langs, widths, fail: values.fail, out: resolve(values.out)};
+
+  const out = resolve(values.out);
+  const isFolder = path => statSync(path, {throwIfNoEntry: false})?.isDirectory();
+  if (!isFolder(dirname(out))) throw new UsageError(`Cannot save the report: the folder ${dirname(out)} does not exist.`);
+  if (isFolder(out)) throw new UsageError(`Cannot save the report: ${out} is a folder. Add a file name, for example: report.html`);
+  return {url: new URL(full).href, langs, widths, fail: values.fail, out};
 }

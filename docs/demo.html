@@ -3,8 +3,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Kettle &amp; Leaf, a made-up tea shop with fixed sizes in its CSS</title>
 <style>
+/* Bundled, so that the example breaks in the same places on every computer. */
+@font-face{font-family:"DejaVu Sans";src:url(fonts/dejavu-sans-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"DejaVu Sans";src:url(fonts/dejavu-sans-700.woff2) format("woff2");font-weight:700}
 *{box-sizing:border-box}
-body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f3f6f1;color:#1d2b22}
+body{font:16px/1.5 "DejaVu Sans",sans-serif;margin:0;background:#f3f6f1;color:#1d2b22}
 nav{display:flex;gap:28px;align-items:center;height:64px;padding:0 5vw;background:#1f4d36;color:#fff;white-space:nowrap}
 nav b{margin-inline-end:auto;font-size:20px}
 header{padding:56px 5vw 24px}
@@ -16,7 +19,7 @@ main{display:flex;flex-wrap:wrap;gap:24px;padding:24px 5vw 64px}
 .tea h2{font-size:22px;line-height:1.25;margin:0}
 .price{position:absolute;left:20px;top:168px;margin:0;color:#4d6355}
 .badge{position:absolute;top:14px;left:14px;width:92px;padding:2px 0;border-radius:99px;background:#ffd45c;font-size:14px;text-align:center;white-space:nowrap}
-button{position:absolute;left:20px;bottom:20px;width:150px;height:44px;overflow:hidden;white-space:nowrap;font:600 16px system-ui,sans-serif;border:0;border-radius:9px;background:#1f4d36;color:#fff}
+button{position:absolute;left:20px;bottom:20px;width:150px;height:44px;overflow:hidden;white-space:nowrap;font:600 16px "DejaVu Sans",sans-serif;border:0;border-radius:9px;background:#1f4d36;color:#fff}
 </style>
 <nav><b translate="no">Kettle &amp; Leaf</b><span>Shop</span><span>About us</span></nav>
 <header><h1>Good tea, sent to your door</h1><p>Small farms, fresh leaves and slow mornings. We pack every order by hand and send it the same day.</p></header>

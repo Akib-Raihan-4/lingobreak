@@ -56,7 +56,7 @@ test('reads addresses and options', () => {
   assert.equal(readOptions(['localhost:3000/a']).url, 'http://localhost:3000/a');
   assert.deepEqual(readOptions(['a.com', '--lang', 'all']).langs, all);
   assert.deepEqual(readOptions(['a.com', '--width', '800']).widths, [800]);
-  for (const bad of [[], ['a.com', 'b.com'], ['ftp://a.com'], ['a.com', '--lang', 'xx'], ['a.com', '--lang', 'toString'], ['a.com', '--width', 'big'], ['a.com', '--what']]) {
+  for (const bad of [[], ['a.com', 'b.com'], ['ftp://a.com'], ['a.com', '--lang', 'xx'], ['a.com', '--lang', 'toString'], ['a.com', '--width', 'big'], ['a.com', '--what'], ['a.com', '--out', 'no-such-folder/report.html'], ['a.com', '--out', tmpdir()]]) {
     assert.throws(() => readOptions(bad), UsageError, bad.join(' '));
   }
 });
