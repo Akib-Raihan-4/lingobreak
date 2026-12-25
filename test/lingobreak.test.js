@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {describe, test} from 'node:test';
 import {check} from '../src/check.js';
@@ -65,9 +68,27 @@ test('page text cannot add its own HTML to the report', () => {
   assert.ok(!html.includes('<img src=x'));
 });
 
+const cli = (...args) =>
+  spawnSync(process.execPath, [fileURLToPath(new URL('../src/cli.js', import.meta.url)), ...args], {encoding: 'utf8'});
+
+test('the command names the problems, saves a report with pictures and can fail on purpose', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'lingobreak-'));
+  try {
+    const out = join(folder, 'report.html');
+    const args = [page('broken.html'), '--lang', 'fr', '--width', '1280', '--out', out];
+    const run = cli(...args);
+    assert.equal(run.status, 0, run.stderr);
+    assert.match(run.stdout, /4 problems\n +Text is cut off: #fixed/);
+    // The page before and in French.
+    assert.equal(readFileSync(out, 'utf8').match(/data:image\/jpeg/g).length, 2);
+    assert.equal(cli(...args, '--fail').status, 1);
+  } finally {
+    rmSync(folder, {recursive: true});
+  }
+});
+
 test('the command explains a page that does not exist', () => {
-  const cli = fileURLToPath(new URL('../src/cli.js', import.meta.url));
-  const run = spawnSync(process.execPath, [cli, page('missing.html')], {encoding: 'utf8'});
+  const run = cli(page('missing.html'));
   assert.equal(run.status, 1);
   assert.match(run.stderr, /^lingobreak: net::ERR_FILE_NOT_FOUND/);
 });

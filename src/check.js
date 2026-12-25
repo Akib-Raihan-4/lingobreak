@@ -67,6 +67,14 @@ async function photograph(page, count, mark) {
   return pictures;
 }
 
+/** The first screen, as a visitor would see it. */
+async function firstScreen(page) {
+  await call(page, 'top');
+  const image = await page.screenshot({type: 'jpeg', quality: 70}).catch(() => null);
+  await call(page, 'unmark');
+  return image && image.toString('base64');
+}
+
 async function checkLanguage(page, lang, originals) {
   const texts = originals.map(t => standIn(t, lang));
   await call(page, 'remember');
@@ -86,12 +94,14 @@ async function checkLanguage(page, lang, originals) {
   const issues = await call(page, 'keep', first.filter(k => again.has(k) && !noise.has(k)));
   const lost = await call(page, 'lost', texts);
 
+  const view = await firstScreen(page);
   const after = await photograph(page, issues.length, true);
   await call(page, 'restore');
   await settle(page);
   const before = await photograph(page, issues.length, false);
   return {
     lost,
+    view,
     issues: issues.map((issue, i) => ({...issue, lang, before: before[i] ?? null, after: after[i] ?? null})),
   };
 }
@@ -105,15 +115,16 @@ export async function check(url, {langs, widths, log = () => {}}) {
       const count = await page.evaluate(install);
       const originals = await call(page, 'texts');
       const pageLang = await page.evaluate(() => document.documentElement.lang);
+      const view = await firstScreen(page);
       const results = [];
       for (const lang of langs) {
-        const {issues, lost} = await checkLanguage(page, lang, originals);
-        results.push({lang, width, count, lost, issues});
-        log({lang, width, found: issues.length});
+        const result = {lang, width, count, ...(await checkLanguage(page, lang, originals))};
+        results.push(result);
+        log(result);
       }
-      return {title: await page.title(), pageLang, results};
+      return {title: await page.title(), pageLang, view: {width, view}, results};
     }));
-    return {url, title: runs[0].title, pageLang: runs[0].pageLang, results: runs.flatMap(r => r.results)};
+    return {url, title: runs[0].title, pageLang: runs[0].pageLang, views: runs.map(r => r.view), results: runs.flatMap(r => r.results)};
   } finally {
     await browser.close();
   }

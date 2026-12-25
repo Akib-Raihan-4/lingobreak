@@ -124,6 +124,14 @@ export function install() {
     return {el, problem, seen, fixed, inView};
   }
 
+  /** Browsers photograph the wrong place when a right-to-left page is too wide. Undone by unmark. */
+  function holdStill() {
+    if (getComputedStyle(root).direction !== 'rtl') return;
+    changed.push([root, root.getAttribute('style')], [document.body, document.body.getAttribute('style')]);
+    root.style.setProperty('overflow-x', 'hidden', 'important');
+    document.body.style.setProperty('overflow-x', 'clip', 'important');
+  }
+
   /** Pairs of texts drawn on top of each other. */
   function overlaps(looks) {
     const flat = [];
@@ -290,12 +298,7 @@ export function install() {
       const size = x.box.getBoundingClientRect();
       const target = size.width > innerWidth * 0.8 || size.height > 400 ? items[x.item].node.parentElement : x.box;
       this.unmark();
-      // Browsers photograph the wrong place when a right-to-left page is too wide.
-      if (getComputedStyle(root).direction === 'rtl') {
-        changed.push([root, root.getAttribute('style')], [document.body, document.body.getAttribute('style')]);
-        root.style.setProperty('overflow-x', 'hidden', 'important');
-        document.body.style.setProperty('overflow-x', 'clip', 'important');
-      }
+      holdStill();
       // Cookie bars and sticky menus would cover the picture.
       for (const e of document.querySelectorAll('body *')) {
         if (/fixed|sticky/.test(getComputedStyle(e).position) && !e.contains(target)) {
@@ -327,6 +330,12 @@ export function install() {
       const [top, end] = span(Math.min(...rects.map(r => r.top)), Math.max(...rects.map(r => r.bottom)), 150, innerHeight);
       const bottom = Math.min(end, top + 420);
       return right - left > 8 && bottom - top > 8 ? {x: left, y: top, width: right - left, height: bottom - top} : null;
+    },
+
+    /** Get ready for a picture of the first screen. */
+    top() {
+      holdStill();
+      scrollTo(0, 0);
     },
 
     unmark() {

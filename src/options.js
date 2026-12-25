@@ -14,6 +14,7 @@ export function readOptions(args) {
         lang: {type: 'string', default: 'de,bn,ar'},
         width: {type: 'string', default: '390,1280'},
         out: {type: 'string', default: 'lingobreak-report.html'},
+        fail: {type: 'boolean', default: false},
         help: {type: 'boolean', short: 'h'},
       },
     });
@@ -37,5 +38,5 @@ export function readOptions(args) {
 
   const widths = [...new Set(values.width.split(',').map(Number))];
   if (!widths.every(w => Number.isInteger(w) && w >= 200 && w <= 4000)) throw new UsageError('Widths must be whole numbers from 200 to 4000.');
-  return {url: new URL(full).href, langs, widths, out: resolve(values.out)};
+  return {url: new URL(full).href, langs, widths, fail: values.fail, out: resolve(values.out)};
 }

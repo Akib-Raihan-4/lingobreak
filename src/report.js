@@ -23,6 +23,14 @@ function picture(data, label) {
   return `<figure><figcaption>${esc(label)}</figcaption>${image}</figure>`;
 }
 
+/** The first screen on every screen size, next to each other. */
+function screens(views, name) {
+  const shown = views.filter(v => v.view);
+  if (!shown.length) return '';
+  return `<div class="screens">${shown.map(({width, view}) =>
+    `<img style="flex:${width} 1 0" src="data:image/jpeg;base64,${view}" alt="${esc(`The page in ${name} on a ${screen(width)} screen`)}">`).join('')}</div>`;
+}
+
 /** The same problem on several screen sizes becomes one entry. */
 function joinWidths(runs) {
   const joined = new Map();
@@ -49,7 +57,7 @@ function card(issue) {
 </article>`;
 }
 
-export function report({url, title, results}, when = new Date()) {
+export function report({url, title, views = [], results}, when = new Date()) {
   const langs = [...new Set(results.map(r => r.lang))];
   const found = Object.fromEntries(langs.map(l => [l, joinWidths(results.filter(r => r.lang === l))]));
   const total = langs.reduce((sum, l) => sum + found[l].length, 0);
@@ -58,6 +66,7 @@ export function report({url, title, results}, when = new Date()) {
     const rest = issues.filter(i => !i.after);
     return `<section id="${lang}">
 <h2>${esc(languages[lang].name)} <span class="count">${issues.length ? plural(issues.length, 'problem') : 'nothing broke'}</span></h2>
+${screens(results.filter(r => r.lang === lang), languages[lang].name)}
 ${issues.filter(i => i.after).map(card).join('\n')}
 ${rest.length ? `<details><summary>${rest.length} more without pictures</summary><ul>${rest.map(i => `<li>${esc(kinds[i.kind].title)} · ${esc(i.widths.map(screen).join(' and '))} · <code>${esc(i.where)}</code><br>${esc(kinds[i.kind].fix)}</li>`).join('')}</ul></details>` : ''}
 </section>`;
@@ -89,6 +98,9 @@ article p{margin:8px 0 0}
 .where{font-size:14px;overflow-wrap:anywhere}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;margin:16px 0}
 li{margin:10px 0;overflow-wrap:anywhere}
+/* flex-grow follows the real widths, so a phone looks small next to a desktop. */
+.screens{display:flex;gap:16px;align-items:flex-start;margin:16px 0}
+.screens img{min-width:0}
 figure{margin:0;min-width:0}
 figcaption{font-size:14px;margin-bottom:6px}
 img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
@@ -98,8 +110,9 @@ footer{margin-top:64px;color:var(--soft);font-size:14px;max-width:70ch}
 </head>
 <body><main>
 <h1>${total ? `<b>${plural(total, 'problem')}</b> in ${plural(langs.length, 'language')}` : `Nothing broke in ${plural(langs.length, 'language')}`}</h1>
-<p class="lead">${esc(url)}<br>${esc(when.toISOString().slice(0, 10))}</p>
+<p class="lead">${esc(url)}<br>${esc(when.toLocaleDateString('en-CA'))}</p>
 <nav>${langs.map(l => `<a href="#${l}">${esc(languages[l].name)} · ${found[l].length}</a>`).join('')}</nav>
+${views.some(v => v.view) ? `<section><h2>Your page now</h2>${screens(views, 'its own language')}</section>` : ''}
 ${sections.join('\n')}
 <footer>The replaced words are real interface phrases of a typical length for each language. They are not translations of this page. Only problems that were not there in the original are listed. Made with lingobreak.</footer>
 </main></body></html>

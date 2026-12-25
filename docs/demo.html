@@ -1,16 +1,28 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Kettle &amp; Leaf, a small tea shop with fixed sizes in its CSS</title>
+<title>Kettle &amp; Leaf, a made-up tea shop with fixed sizes in its CSS</title>
 <style>
+*{box-sizing:border-box}
 body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f3f6f1;color:#1d2b22}
-nav{display:flex;gap:24px;align-items:center;padding:16px 24px;background:#1f4d36;color:#fff}
-.tea{position:relative;width:300px;height:190px;margin:32px 24px;padding:20px;background:#fff;border-radius:12px;box-shadow:0 1px 6px #0002}
-h1{font-size:24px;line-height:1.2;margin:28px 0 0}
-.price{position:absolute;left:20px;top:86px;margin:0;color:#4d6355}
-.badge{position:absolute;top:14px;left:20px;width:88px;padding:2px 0;border-radius:99px;background:#ffd45c;font-size:14px;text-align:center;white-space:nowrap}
-button{position:absolute;left:20px;bottom:20px;width:128px;height:44px;overflow:hidden;white-space:nowrap;font:600 16px system-ui,sans-serif;border:0;border-radius:8px;background:#1f4d36;color:#fff}
+nav{display:flex;gap:28px;align-items:center;height:64px;padding:0 5vw;background:#1f4d36;color:#fff;white-space:nowrap}
+nav b{margin-inline-end:auto;font-size:20px}
+header{padding:56px 5vw 24px}
+header h1{font-size:clamp(34px,5vw,60px);line-height:1.1;margin:0 0 12px;max-width:16ch}
+header p{max-width:52ch;margin:0;color:#4d6355;font-size:18px}
+main{display:flex;flex-wrap:wrap;gap:24px;padding:24px 5vw 64px}
+.tea{position:relative;width:300px;height:330px;padding:20px;background:#fff;border-radius:14px;box-shadow:0 1px 6px #0002}
+.cup{height:120px;margin:-20px -20px 16px;border-radius:14px 14px 0 0;background:linear-gradient(120deg,var(--a),var(--b))}
+.tea h2{font-size:22px;line-height:1.25;margin:0}
+.price{position:absolute;left:20px;top:168px;margin:0;color:#4d6355}
+.badge{position:absolute;top:14px;left:14px;width:92px;padding:2px 0;border-radius:99px;background:#ffd45c;font-size:14px;text-align:center;white-space:nowrap}
+button{position:absolute;left:20px;bottom:20px;width:150px;height:44px;overflow:hidden;white-space:nowrap;font:600 16px system-ui,sans-serif;border:0;border-radius:9px;background:#1f4d36;color:#fff}
 </style>
 <nav><b translate="no">Kettle &amp; Leaf</b><span>Shop</span><span>About us</span></nav>
-<div class="tea"><span class="badge">New arrival</span><h1>Green tea with mint</h1><p class="price">Fifty bags in a box</p><button>Add to basket</button></div>
+<header><h1>Good tea, sent to your door</h1><p>Small farms, fresh leaves and slow mornings. We pack every order by hand and send it the same day.</p></header>
+<main>
+<div class="tea" style="--a:#8fc79a;--b:#2f7d54"><div class="cup"></div><span class="badge">New arrival</span><h2>Green tea with mint</h2><p class="price">Fifty bags in a box</p><button>Add to basket</button></div>
+<div class="tea" style="--a:#f0b26b;--b:#b3541e"><div class="cup"></div><h2>Orange and ginger</h2><p class="price">Loose leaves in a tin</p><button>Add to basket</button></div>
+<div class="tea" style="--a:#b9a3d8;--b:#5c4591"><div class="cup"></div><h2>Evening lavender</h2><p class="price">No caffeine at all</p><button>Add to basket</button></div>
+</main>
 </html>
