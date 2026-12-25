@@ -1,0 +1,37 @@
+{
+  "name": "lingobreak",
+  "version": "0.1.0",
+  "description": "See where your website breaks in other languages, before you translate it.",
+  "type": "module",
+  "bin": {
+    "lingobreak": "src/cli.js"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "i18n",
+    "l10n",
+    "localization",
+    "rtl",
+    "testing",
+    "cli",
+    "translation",
+    "layout"
+  ],
+  "author": "Akib Raihan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Akib-Raihan-4/lingobreak.git"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}
